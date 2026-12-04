@@ -1,0 +1,32 @@
+REPORT="host_triage_report.txt"
+
+echo "=== Host Triage Report ===" > "$REPORT"
+echo "Run by: $(whoami)" >> "$REPORT"
+echo "User & Groups: $(id)" >> "$REPORT"
+echo "System Info: $(uname -a)" >> "$REPORT"
+echo "Current Directory: $(pwd)" >> "$REPORT"
+echo "" >> "$REPORT"
+
+echo "--- Files in Current Directory ---" >> "$REPORT"
+ls -la >> "$REPORT"
+
+echo "Done! Report saved to $REPORT"
+EOF
+
+chmod u+x quick_triage.sh
+./quick_triage.sh
+cat host_triage_report.txt
+Done! Report saved to host_triage_report.txt
+=== Host Triage Report ===
+Run by: stanl
+User & Groups: uid=1000(stanl) gid=1000(stanl) groups=1000(stanl),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users)
+System Info: Linux stanl02 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+Current Directory: /home/stanl/lab-02-test
+
+--- Files in Current Directory ---
+total 16
+drwxr-xr-x  2 stanl stanl 4096 Dec  4 00:37 .
+drwxr-x--- 10 stanl stanl 4096 Dec  4 00:37 ..
+-rw-r--r--  1 stanl stanl  372 Dec  4 00:37 host_triage_report.txt
+-rwxr--r--  1 stanl stanl  460 Dec  4 00:37 quick_triage.sh
+stanl@stanl02:~/lab-02-test$

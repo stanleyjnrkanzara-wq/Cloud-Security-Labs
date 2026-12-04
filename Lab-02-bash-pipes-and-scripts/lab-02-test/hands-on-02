@@ -1,0 +1,11 @@
+~/lab-02-test $ cat << 'EOF' > sample_auth.log
+Dec 3 10:01:12 server sshd[101]: Failed password for invalid user admin from 198.51.100.14 port 4421 ssh2
+Dec 3 10:01:15 server sshd[102]: Failed password for root from 203.0.113.55 port 5510 ssh2
+Dec 3 10:01:18 server sshd[103]: Failed password for invalid user admin from 198.51.100.14 port 4425 ssh2
+Dec 3 10:01:21 server sshd[104]: Accepted password for stanley from 192.0.2.10 port 6012 ssh2
+Dec 3 10:01:25 server sshd[105]: Failed password for root from 198.51.100.14 port 4430 ssh2
+EOF
+~/lab-02-test $ grep -i "Failed password" sample_auth.log | awk '{print $11}' | sort | uniq -c | sort -nr            
+      2 admin
+      1 203.0.113.55                                         
+      1 198.51.100.14
