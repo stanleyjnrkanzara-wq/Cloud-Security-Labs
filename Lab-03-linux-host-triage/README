@@ -1,0 +1,16 @@
+# Lab 03: Linux Host Triage — Processes, Sockets, Cron & SSH Checks
+
+## Goal
+Build a repeatable Linux host-triage mindset by inspecting active processes, listening network sockets, scheduled cron tasks, user shells, and SSH authorized keys.
+
+## What I Practiced & Reviewed
+- **Processes (`ps aux`):** Checked running programs, owners, PIDs, and command lines, plus filtering process lists cleanly without matching the `grep` command itself (`grep "[n]ginx"`).
+- **Network Sockets (`ss -tulnp`):** Reviewed TCP (`-t`), UDP (`-u`), listening sockets (`-l`), numeric addresses/ports (`-n`), and associated processes (`-p`).
+- **Persistence & Access Checks:** Reviewed `crontab -l`, `/etc/cron*`, `/etc/passwd` login shells, and `~/.ssh/authorized_keys` using `2>/dev/null` to keep error output clean.
+
+## Edge Cases & Nuances Caught
+- **`2>/dev/null` behavior:** Discards `stderr` (`2`) to `/dev/null` rather than inspecting errors—helpful for keeping triage output readable when hitting restricted or absent paths.
+- **Shell & environment differences:** Accounts set to `/usr/sbin/nologin` lack normal interactive shells compared to `/bin/bash`, and mobile/minimal environments (such as Termux) differ from full Linux server layouts.
+
+## Why It Matters in Cloud / SOC Work
+When a cloud instance raises a suspicious alert, attackers often establish persistence via cron jobs or added SSH keys and communicate over unexpected ports—checking these four areas early helps spot unauthorized footholds fast.
