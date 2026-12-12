@@ -1,0 +1,75 @@
+import sys
+from collections import Counter
+from pathlib import Path
+
+COMMON_WEB_TLS_PORTS = {80, 443}
+HIGH_BYTES_THRESHOLD = 1_000_000  # 1 MB threshold for lab simulation
+
+
+def parse_log(file_path: Path):
+    records = []
+    with file_path.open("r", encoding="utf-8") as fh:
+        for line_num, raw_line in enumerate(fh, start=1):
+            line = raw_line.strip()
+            if not line:
+                continue
+            parts = line.split()
+            if len(parts) < 8:
+                print(f"[WARN] Line {line_num}: malformed entry skipped -> {line}")
+                continue
+            _, src_ip, dst_ip, _, dst_port_raw, _, action, bytes_raw = parts[:8]
+            try:
+                dst_port = int(dst_port_raw)
+                byte_count = int(bytes_raw)
+            except ValueError:
+                print(f"[WARN] Line {line_num}: non-numeric port/bytes skipped -> {line}")
+                continue
+            records.append((src_ip, dst_ip, dst_port, action, byte_count))
+    return records
+
+
+def run_detections(records):
+    findings = []
+    reject_by_src = Counter()
+
+    for src_ip, dst_ip, dst_port, action, byte_count in records:
+        if action == "REJECT":
+            reject_by_src[src_ip] += 1
+
+        if action == "ACCEPT" and byte_count >= HIGH_BYTES_THRESHOLD and dst_port not in COMMON_WEB_TLS_PORTS:
+            findings.append(
+                f"[P1-HIGH] Large ACCEPT ({byte_count} bytes) on unusual port {dst_port}: {src_ip} -> {dst_ip}"
+            )
+
+    for src_ip, count in reject_by_src.items():
+        if count >= 3:
+            findings.append(
+                f"[P2-MED] Repeated REJECT activity ({count} blocked attempts) from {src_ip}"
+            )
+
+    return findings
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 triage_flows.py <path_to_flow_log>")
+        sys.exit(1)
+
+    log_path = Path(sys.argv[1])
+    if not log_path.exists():
+        print(f"[ERROR] File not found: {log_path}")
+        sys.exit(1)
+
+    records = parse_log(log_path)
+    alerts = run_detections(records)
+
+    print("=== Lab 05 Detection Triage Output ===")
+    if not alerts:
+        print("No high-signal detections triggered.")
+    else:
+        for alert in alerts:
+            print(alert)
+
+
+if __name__ == "__main__":
+    main()
