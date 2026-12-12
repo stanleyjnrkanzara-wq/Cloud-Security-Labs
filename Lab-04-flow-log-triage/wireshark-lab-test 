@@ -1,0 +1,23 @@
+# DNS Traffic Analysis & Packet Inspection Lab
+
+## Overview
+This lab demonstrates how Domain Name System (DNS) queries and responses operate at the packet level using **Wireshark**. Understanding normal DNS resolution behavior is critical for network troubleshooting and detecting anomalies such as DNS tunneling, cache poisoning, or C2 (Command & Control) beaconing.
+
+## Lab Environment & Sanitization
+* **Tooling:** Wireshark
+* **Protocol:** DNS over UDP (Port 53)
+* **Privacy Note:** To maintain operational security (OpSec), host identifiers—including local/public IP addresses, MAC addresses, and local file paths—have been redacted/anonymized prior to publication.
+
+## Key Packet Observations
+1. **Query Generation (`Standard query`):**
+   * The client initiates a UDP request to destination port `53`.
+   * **Transaction ID (`0x...`):** Used to match the outgoing query with the incoming server response.
+   * **Flags (`0x0100`):** Indicates a standard query with *Recursion Desired* enabled.
+2. **Name Resolution (`Standard query response`):**
+   * The resolver returns the matching Transaction ID along with `[Number]` Answer RRs.
+   * **Record Type:** `[A / AAAA / CNAME / NXDOMAIN]` — `[Briefly explain what happened, e.g., resolved the domain to its IPv4 address / returned NXDOMAIN indicating a non-existent domain]`.
+   * **TTL (Time to Live):** Shows how long the client can cache the record before querying again.
+
+## Security Takeaways
+* **Unencrypted Visibility:** Standard DNS traffic travels in plaintext, allowing network defenders (and attackers) to inspect queried domains directly from the wire.
+* **SOC Relevance:** Monitoring DNS query lengths, high-frequency `NXDOMAIN` responses, and unusual record types (`TXT`, `NULL`) helps analysts spot data exfiltration and malware callbacks early.
