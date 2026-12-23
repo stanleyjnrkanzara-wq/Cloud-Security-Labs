@@ -45,7 +45,7 @@ Linux fundamentals, system administration, permissions and troubleshooting.
 </td>
 <td width="50%">
 
-### ☁️ Cloud Security
+###  Cloud Security
 Cloud infrastructure security concepts and security practices.
 
 </td>
@@ -67,7 +67,7 @@ Automation, scripting fundamentals and practical problem-solving.
 <tr>
 <td colspan="2">
 
-### 🔍 Security Tooling
+###  Security Tooling
 Practical exposure to security tools and technical workflows.
 
 </td>
